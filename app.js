@@ -3,6 +3,8 @@
 
   const getElement = id => document.getElementById(id);
   const inkTrace = InkTrace;
+  const isDeveloperMode = new URLSearchParams(window.location.search).get('mode') === 'developer';
+  const GUIDE_COLOR = isDeveloperMode ? '#c0c0c0' : '#e9e9e9';
   const CANVAS_SIZE_KEY = 'inktrace-web-regular-canvas-size';
   const MIN_SAMPLE_DISTANCE = 0.4;
   const GUIDE_SIZE = 1000;
@@ -13,6 +15,11 @@
   // At 650 px, x rises 343 px in Noto and 290 px in Shoujin above the baseline.
   const REGULAR_GUIDE_FONT_SIZE = GUIDE_FONT_SIZE * 290 / 343;
   const LATIN_GUIDE_POSITIONS = { ascender: 31, 'cap-height': 32.5, 'x-height': 46, descender: 94.9 };
+
+  getElement('developer-mode-label').hidden = !isDeveloperMode;
+  if (isDeveloperMode) {
+    document.title = 'InkTrace 網頁版・開發者檢視';
+  }
 
   function guideFont(side) {
     const fontSize = side === 'regular' ? REGULAR_GUIDE_FONT_SIZE : GUIDE_FONT_SIZE;
@@ -72,7 +79,7 @@
       strokeCount: element.querySelector('.board-stroke-count'),
       uploadError: '',
       lockMessage: element.querySelector('.board-lock'),
-      locked: side === 'rough',
+      locked: side === 'rough' && !isDeveloperMode,
       pointer: null,
       pointerType: '',
       strokeRect: null,
@@ -255,6 +262,7 @@
   }
 
   function setBoardLocked(board, locked) {
+    locked = locked && !isDeveloperMode;
     board.locked = locked;
     board.element.toggleAttribute('data-locked', locked);
     board.canvas.setAttribute('aria-disabled', String(locked));
@@ -319,7 +327,7 @@
     const targetCount = inkTrace.strokeCount(draft.strokes);
     for (const board of boards) {
       const count = inkTrace.strokeCount(draft[board.fields.strokes]);
-      const showTarget = board === rough && regularUploaded && !released;
+      const showTarget = board === rough && (regularUploaded || isDeveloperMode) && !released;
       const mismatch = showTarget && count !== targetCount;
       board.strokeCount.textContent = showTarget ? `${count} / ${targetCount} 筆` : `${released || count} 筆`;
       const complete = board === regular ? regularUploaded : roughUploaded;
@@ -424,7 +432,7 @@
       ctx.font = board.side === 'regular' ? `${font}, sans-serif` : font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#e9e9e9';
+      ctx.fillStyle = GUIDE_COLOR;
       ctx.fillText(character, GUIDE_SIZE / 2, GUIDE_SIZE * GUIDE_BASELINE);
     }
   }
@@ -511,7 +519,10 @@
     drawPendingSamples(board);
     const draft = getCurrentDraft();
     if (draft.releasedStrokeCount && board.line?.length) {
-      activePaper.drafts[characterIndex] = { strokes: draft.strokes };
+      activePaper.drafts[characterIndex] = {
+        strokes: draft.strokes || [],
+        roughStrokes: draft.roughStrokes || [],
+      };
     }
     releaseStroke(board);
     saveCurrentDraft();
@@ -530,7 +541,7 @@
       return false;
     }
     const lines = getBoardStrokes(board);
-    if (board.side === 'rough' && inkTrace.strokeCount(lines) >= inkTrace.strokeCount(getCurrentDraft().strokes)) {
+    if (!isDeveloperMode && board.side === 'rough' && inkTrace.strokeCount(lines) >= inkTrace.strokeCount(getCurrentDraft().strokes)) {
       return false;
     }
     board.points = lines.reduce((count, line) => count + line.length, 0);

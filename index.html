@@ -19,7 +19,10 @@
 
   <body>
     <header class="topbar">
-      <a id="home-link" class="brand" href="#home" aria-label="InkTrace 首頁"><span aria-hidden="true">字</span> InkTrace</a>
+      <div class="brand-group">
+        <a id="home-link" class="brand" href="#home" aria-label="InkTrace 首頁"><span aria-hidden="true">字</span> InkTrace</a>
+        <span id="developer-mode-label" class="developer-mode-label" hidden>開發者檢視</span>
+      </div>
       <div class="header-actions">
         <button id="view-progress" class="button outline" hidden>查看進度</button>
         <button id="theme" class="button outline">主題：系統</button>
@@ -96,7 +99,7 @@
           <div class="canvas-area">
             <div class="canvas-size">
               <label for="canvas-size">硬筆字格大小</label>
-              <input id="canvas-size" type="range" min="96" max="480" value="160">
+              <input id="canvas-size" type="range" min="80" max="480" value="160">
               <output id="canvas-size-value" for="canvas-size" aria-hidden="true">160 px</output>
             </div>
             <div class="board-grid">
