@@ -96,7 +96,7 @@
       return false;
     }
     const files = filesFor(p.chars);
-    // Legacy records for repeated characters may refer to the same overwritten file.
+    // Repeated characters require occurrence-specific filenames.
     return upload.filename === undefined
       ? files.counts.get(p.chars[index]) === 1
       : upload.filename === files.names[index];

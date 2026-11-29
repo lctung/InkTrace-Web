@@ -95,9 +95,9 @@
           </div>
           <div class="canvas-area">
             <div class="canvas-size">
-              <label for="canvas-size">字格大小</label>
-              <input id="canvas-size" type="range" min="96" max="480" value="300">
-              <output id="canvas-size-value" for="canvas-size" aria-hidden="true">300 px</output>
+              <label for="canvas-size">硬筆字格大小</label>
+              <input id="canvas-size" type="range" min="96" max="480" value="160">
+              <output id="canvas-size-value" for="canvas-size" aria-hidden="true">160 px</output>
             </div>
             <div class="board-grid">
               <section class="board" data-board="regular" aria-labelledby="regular-title">
@@ -114,19 +114,21 @@
                       <progress value="0" max="1" aria-label="硬筆書法上傳進度"></progress>
                     </div>
                   </div>
-                  <div class="paper">
-                    <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
-                    </canvas>
-                    <span class="writing-baseline" aria-hidden="true"></span>
-                    <div class="writing-latin-guides" aria-hidden="true">
-                      <span class="writing-ascender"></span>
-                      <span class="writing-cap-height"></span>
-                      <span class="writing-x-height"></span>
-                      <span class="writing-descender"></span>
+                  <div class="writing-viewport">
+                    <div class="paper">
+                      <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
+                      </canvas>
+                      <span class="writing-baseline" aria-hidden="true"></span>
+                      <div class="writing-latin-guides" aria-hidden="true">
+                        <span class="writing-ascender"></span>
+                        <span class="writing-cap-height"></span>
+                        <span class="writing-x-height"></span>
+                        <span class="writing-descender"></span>
+                      </div>
+                      <canvas class="writing-canvas" width="1000" height="1000" aria-label="硬筆書法畫布">
+                      </canvas>
+                      <div class="board-lock" hidden>硬筆已上傳</div>
                     </div>
-                    <canvas class="writing-canvas" width="1000" height="1000" aria-label="硬筆書法畫布">
-                    </canvas>
-                    <div class="board-lock" hidden>硬筆已上傳</div>
                   </div>
                 </div>
                 <div class="board-actions">
@@ -150,19 +152,31 @@
                       <progress value="0" max="1" aria-label="毛筆書法上傳進度"></progress>
                     </div>
                   </div>
-                  <div class="paper">
-                    <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
-                    </canvas>
-                    <span class="writing-baseline" aria-hidden="true"></span>
-                    <div class="writing-latin-guides" aria-hidden="true">
-                      <span class="writing-ascender"></span>
-                      <span class="writing-cap-height"></span>
-                      <span class="writing-x-height"></span>
-                      <span class="writing-descender"></span>
+                  <div class="canvas-pan-controls">
+                    <label>左右移動
+                      <input type="range" min="0" max="100" value="50" data-axis="x">
+                    </label>
+                    <label>上下移動
+                      <input type="range" min="0" max="100" value="50" data-axis="y">
+                    </label>
+                  </div>
+                  <div class="writing-viewport">
+                    <div class="paper">
+                      <div class="reference-frame">
+                        <canvas class="guide-canvas" width="1000" height="1000" aria-hidden="true">
+                        </canvas>
+                        <span class="writing-baseline" aria-hidden="true"></span>
+                        <div class="writing-latin-guides" aria-hidden="true">
+                          <span class="writing-ascender"></span>
+                          <span class="writing-cap-height"></span>
+                          <span class="writing-x-height"></span>
+                          <span class="writing-descender"></span>
+                        </div>
+                      </div>
+                      <canvas class="writing-canvas" width="3000" height="3000" aria-label="毛筆書法畫布，中央字格上下左右各延伸一格" aria-disabled="true">
+                      </canvas>
+                      <div class="board-lock">請先上傳硬筆書法</div>
                     </div>
-                    <canvas class="writing-canvas" width="3000" height="3000" aria-label="毛筆書法畫布，中央字格上下左右各延伸一格" aria-disabled="true">
-                    </canvas>
-                    <div class="board-lock">請先上傳硬筆書法</div>
                   </div>
                 </div>
                 <div class="board-actions">
@@ -239,7 +253,7 @@
         </label>
         <label>倉庫名稱<input id="repo" autocomplete="off" required placeholder="Repository">
         </label>
-        <label>Personal Access Token<input id="token" type="password" autocomplete="off"
+        <label>Personal Access Token<input id="token" type="text" autocomplete="off" autocapitalize="none"
             spellcheck="false" placeholder="github_pat_…">
         </label>
         <label class="remember-token-option">

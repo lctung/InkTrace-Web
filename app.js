@@ -3,15 +3,13 @@
 
   const getElement = id => document.getElementById(id);
   const inkTrace = InkTrace;
-  const CANVAS_SIZE_KEY = 'inktrace-web-canvas-size';
+  const CANVAS_SIZE_KEY = 'inktrace-web-regular-canvas-size';
   const MIN_SAMPLE_DISTANCE = 0.4;
   const GUIDE_SIZE = 1000;
   const GUIDE_FONT_SIZE = 650;
   const GUIDE_BASELINE = 0.75;
-  // Measure H, x, the tallest ascender and the deepest descender in each bundled font.
-  // Source: tools/measure_latin_guides.py (Pillow ink bounds, calibrated 2026-11-17).
-  // Original measurements remain in tools/latin-guide-measurements.json.
-  // Shared Latin guides and font sizes for all prompts: tools/measure_shared_latin_guides.py.
+  // Calibration: tools/measure_shared_latin_guides.py.
+  // Source measurements: tools/latin-guide-measurements.json.
   // At 650 px, x rises 343 px in Noto and 290 px in Shoujin above the baseline.
   const REGULAR_GUIDE_FONT_SIZE = GUIDE_FONT_SIZE * 290 / 343;
   const LATIN_GUIDE_POSITIONS = { ascender: 31, 'cap-height': 32.5, 'x-height': 46, descender: 94.9 };
@@ -26,27 +24,11 @@
     const canvas = element.querySelector('.writing-canvas');
     const guide = element.querySelector('.guide-canvas');
     const paper = element.querySelector('.paper');
-    const viewport = document.createElement('div');
-    viewport.className = 'writing-viewport';
-    paper.before(viewport);
-    viewport.append(paper);
-    const panInputs = [];
+    const viewport = element.querySelector('.writing-viewport');
+    const panInputs = Array.from(element.querySelectorAll('.canvas-pan-controls input'));
     if (side === 'rough') {
-      const referenceFrame = document.createElement('div');
-      referenceFrame.className = 'reference-frame';
-      referenceFrame.append(guide, ...paper.querySelectorAll('.writing-baseline, .writing-latin-guides'));
-      paper.prepend(referenceFrame);
-      const controls = document.createElement('div');
-      controls.className = 'canvas-pan-controls';
-      for (const [axis, text] of [['x', '左右移動'], ['y', '上下移動']]) {
-        const label = document.createElement('label');
-        label.textContent = text;
-        const input = document.createElement('input');
-        input.type = 'range';
-        input.min = '0';
-        input.max = '100';
-        input.value = '50';
-        input.dataset.axis = axis;
+      for (const input of panInputs) {
+        const axis = input.dataset.axis;
         input.oninput = () => {
           if (isDrawing()) {
             return;
@@ -54,11 +36,7 @@
           const distance = axis === 'x' ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
           viewport[axis === 'x' ? 'scrollLeft' : 'scrollTop'] = distance * input.valueAsNumber / 100;
         };
-        label.append(input);
-        controls.append(label);
-        panInputs.push(input);
       }
-      viewport.before(controls);
       viewport.addEventListener('scroll', () => {
         for (const input of panInputs) {
           const horizontal = input.dataset.axis === 'x';
@@ -118,7 +96,6 @@
     configured: false,
     owner: '',
     repo: '',
-    branch: 'main'
   };
   let isUpdatingSettings = false;
   let theme = 'system';
@@ -1056,8 +1033,7 @@
         const next = { ...p, title };
         await PaperStore.put(next);
         papers = papers.map(x => x.id === p.id ? next : x);
-      }
-      else {
+      } else {
         const p = inkTrace.paper(title, getElement('new-text').value);
         await PaperStore.put(p);
         papers.push(p);
@@ -1217,11 +1193,11 @@
   const canvasSizeOutput = getElement('canvas-size-value');
   const minCanvasSize = Number(canvasSizeInput.min);
   const maxCanvasSize = Number(canvasSizeInput.max);
-  let preferredCanvasSize = canvasSizeInput.valueAsNumber;
+  let preferredCanvasSize = null;
 
   try {
     const savedSize = Number(localStorage.getItem(CANVAS_SIZE_KEY));
-    if (Number.isInteger(savedSize) && savedSize >= minCanvasSize && savedSize <= maxCanvasSize) {
+    if (Number.isInteger(savedSize) && savedSize > 0 && savedSize <= maxCanvasSize) {
       preferredCanvasSize = savedSize;
     }
   } catch (_) { }
@@ -1243,29 +1219,30 @@
         return;
       }
       const mobile = window.matchMedia('(max-width: 699px), (max-height: 520px) and (max-width: 1000px)').matches;
-      const sizes = boards.map(board => {
+      const limits = boards.map(board => {
         const rect = board.slot.getBoundingClientRect();
-        const frameCount = board.side === 'rough' ? 3 : 1;
-        const availableSize = Math.floor(Math.min(maxCanvasSize, mobile ? rect.width : Math.min(
-          rect.width / frameCount, (rect.height - board.info.getBoundingClientRect().height) / frameCount,
-        )));
-        const minimum = Math.min(mobile ? Math.max(160, minCanvasSize) : minCanvasSize, availableSize);
-        const side = Math.max(minimum, Math.min(preferredCanvasSize, availableSize));
-        return { board, availableSize, minimum, side, frameCount };
+        const availableSize = Math.floor(Math.min(maxCanvasSize, rect.width,
+          mobile ? maxCanvasSize : rect.height - board.info.getBoundingClientRect().height));
+        return { board, availableSize };
       });
-      if (sizes.some(size => size.availableSize <= 0)) {
+      if (limits.some(limit => limit.availableSize <= 0)) {
         return;
       }
-      const { minimum, availableSize, side } = sizes[0];
+      const availableSize = limits[0].availableSize;
+      const roughSize = limits[1].availableSize * (mobile ? 3 : 1);
+      const defaultSize = Math.min(availableSize, Math.floor(roughSize / 3));
+      const minimum = Math.min(minCanvasSize, defaultSize);
+      const side = Math.max(minimum, Math.min(preferredCanvasSize ?? defaultSize, availableSize));
       canvasSizeInput.min = String(minimum);
       canvasSizeInput.max = String(availableSize);
       canvasSizeInput.value = String(side);
       canvasSizeInput.disabled = minimum === availableSize;
       canvasSizeInput.setAttribute('aria-valuetext', `${side} 像素`);
       canvasSizeOutput.value = `${side} px`;
-      for (const { board, side, frameCount } of sizes) {
-        board.paper.style.width = side * frameCount + 'px';
-        board.paper.style.height = side * frameCount + 'px';
+      for (const { board } of limits) {
+        const displaySize = board.side === 'rough' ? roughSize : side;
+        board.paper.style.width = displaySize + 'px';
+        board.paper.style.height = displaySize + 'px';
         if (mobile && board.side === 'rough') {
           board.viewport.scrollLeft = (board.viewport.scrollWidth - board.viewport.clientWidth) * board.panInputs[0].valueAsNumber / 100;
           board.viewport.scrollTop = (board.viewport.scrollHeight - board.viewport.clientHeight) * board.panInputs[1].valueAsNumber / 100;

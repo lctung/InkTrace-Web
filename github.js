@@ -73,9 +73,8 @@
     const folders = ['font_dataset', root.InkTrace.title(title)];
     if (side === 'rough') {
       folders.push('潦草');
-    }
-    else {
-      folders.push('工整')
+    } else {
+      folders.push('工整');
     }
     const path = [...folders, filename].map(encodeURIComponent).join('/');
     const endpoint = `/contents/${path}`;
