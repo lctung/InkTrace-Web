@@ -21,6 +21,4 @@
 
 沿用已記住的 GitHub 設定。公開倉庫不需要 Token；私人倉庫若未記住 Token，請在此頁的「GitHub 設定」填入有 Contents 讀取權限的 Token。此頁另外填入的設定只用於目前分頁。
 
-## 開發者檢視
 
-網址加上 `?mode=developer`，例如 [開發者檢視](https://lctung.github.io/InkTrace-Web/index.html?mode=developer)。兩欄可自由書寫，灰字較深，上傳毛筆時仍須兩欄筆畫數相同。與一般模式共用目前瀏覽器的稿紙和草稿，修改會同步反映在兩種模式。
