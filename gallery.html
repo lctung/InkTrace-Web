@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="瀏覽已上傳至 GitHub 的 InkTrace 手寫字跡。">
+    <title>我的字跡 · InkTrace</title>
+    <link rel="icon" type="image/png" href="assets/inktrace-favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gallery.css">
+    <script defer src="core.js"></script>
+    <script defer src="papers/built-in.js"></script>
+    <script defer src="gallery-model.js"></script>
+    <script defer src="github.js"></script>
+    <script defer src="gallery.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a id="gallery-home" class="brand" href="index.html"><span aria-hidden="true">字</span> InkTrace</a>
+      <div class="header-actions">
+        <a id="gallery-repository" class="button outline" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
+        <button id="gallery-settings" type="button" class="button outline">GitHub 設定</button>
+      </div>
+    </header>
+    <main class="gallery-page">
+      <div class="gallery-heading">
+        <div>
+          <h1>我的字跡</h1>
+          <p id="gallery-source" class="hint"></p>
+        </div>
+        <button id="gallery-refresh" type="button" class="button outline">重新載入</button>
+      </div>
+      <label class="search-label">
+        <input id="gallery-search" type="search" placeholder="搜尋稿紙或字跡檔名" aria-label="搜尋稿紙或字跡檔名">
+      </label>
+      <p id="gallery-status" class="message" role="status" aria-live="polite"></p>
+      <div class="gallery-layout">
+        <nav id="gallery-chapters" class="gallery-chapters" aria-label="選擇稿紙"></nav>
+        <section id="gallery-content" aria-labelledby="gallery-paper-title" hidden>
+          <h2 id="gallery-paper-title"></h2>
+          <div id="gallery-columns" class="gallery-columns"></div>
+        </section>
+      </div>
+    </main>
+    <dialog id="gallery-settings-dialog" aria-labelledby="gallery-settings-title">
+      <form id="gallery-settings-form">
+        <div class="dialog-heading">
+          <h2 id="gallery-settings-title">GitHub 設定</h2>
+          <button id="gallery-settings-close" type="button" class="close" aria-label="關閉">×</button>
+        </div>
+        <label>帳號名稱<input id="gallery-owner" autocomplete="off" required></label>
+        <label>倉庫名稱<input id="gallery-repo" autocomplete="off" required></label>
+        <label>Token（私人倉庫）<input id="gallery-token" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <p class="hint">公開倉庫可留空。此頁填入的 Token 僅供本分頁使用。</p>
+        <p id="gallery-settings-status" class="form-message" role="status"></p>
+        <div class="dialog-actions">
+          <button type="submit" class="button primary">載入字跡</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

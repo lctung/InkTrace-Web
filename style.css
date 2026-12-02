@@ -1,6 +1,7 @@
+/* 字型與主題 */
 @font-face {
   font-family: InkTraceGuide;
-  src: url('fonts/noto_sans_tc_thin.ttf') format('truetype');
+  src: url("fonts/noto_sans_tc_thin.ttf") format("truetype");
   font-weight: 100;
   font-style: normal;
   font-display: swap;
@@ -80,6 +81,7 @@
   }
 }
 
+/* 共用元件 */
 * {
   box-sizing: border-box;
 }
@@ -232,6 +234,7 @@ svg {
   background: #53a77d;
 }
 
+/* 首頁與稿紙清單 */
 main {
   max-width: 1060px;
   margin: auto;
@@ -487,6 +490,7 @@ progress::-moz-progress-bar {
   margin: auto;
 }
 
+/* 書寫字格、十字與毛筆中央參考框 */
 .paper {
   position: relative;
   aspect-ratio: 1;
@@ -1355,6 +1359,7 @@ body.writing-mode {
   grid-template-rows: 32px minmax(0, 1fr);
 }
 
+/* 雙欄書寫板與英文字母輔助線 */
 .board-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1643,6 +1648,7 @@ body.writing-mode {
   }
 }
 
+/* 書寫鎖定遮罩 */
 .board-lock {
   position: absolute;
   inset: 0;

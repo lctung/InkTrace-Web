@@ -1,0 +1,177 @@
+/* 頁面與稿紙側欄 */
+.gallery-page {
+  max-width: 1280px;
+}
+
+.gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.gallery-heading p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.gallery-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.gallery-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: start;
+}
+
+.gallery-chapters button {
+  text-align: left;
+  justify-content: space-between;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gallery-chapters button[aria-current="true"] {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.gallery-chapters small {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.gallery-chapters button.gallery-unmatched {
+  background: #606060;
+  color: #f3f3f3;
+  border-color: #606060;
+}
+
+.gallery-chapters button.gallery-unmatched[aria-current="true"] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+/* 缺件字格 */
+.glyph-missing {
+  border-style: dashed;
+}
+
+.glyph-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--ink);
+  opacity: 0.14;
+  font-size: 44px;
+}
+
+.glyph-missing span:last-child {
+  color: var(--muted);
+}
+
+#gallery-paper-title {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* 工整／潦草預覽 */
+.gallery-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gallery-column h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 12px;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.gallery-column h3 span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 10px;
+}
+
+.glyph-card {
+  min-width: 0;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.glyph-card a {
+  display: block;
+  color: var(--ink);
+}
+
+.glyph-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+}
+
+.glyph-card span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.glyph-card button {
+  width: 100%;
+  padding: 6px;
+  margin-top: 6px;
+}
+
+.gallery-more {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* 手機與窄螢幕 */
+@media (max-width: 700px) {
+  .gallery-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .gallery-chapters {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .gallery-chapters button {
+    flex-shrink: 0;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 460px) {
+  .gallery-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

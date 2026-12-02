@@ -8,6 +8,7 @@
   const SMOOTH_RADIUS = 2;
   const CAP_SEGMENTS = 8;
 
+  // 稿紙驗證、重複字檔名與上傳完成紀錄。
   function title(value) {
     const s = String(value || '').trim();
     if (!s || s.length > 80 || /[\/\\%?#\x00-\x1f\x7f-\x9f]/.test(s) || s.includes('..')) {
@@ -125,6 +126,7 @@
     };
   }
 
+  // 筆畫座標裁切與輪廓建構。
   function insideCanvas(point) {
     return point.x >= 0 && point.x <= CANVAS_SIZE && point.y >= 0 && point.y <= CANVAS_SIZE;
   }
@@ -304,8 +306,10 @@
         if (inside !== previousInside) {
           const t = (limit - previous[axis]) / (point[axis] - previous[axis]);
           const otherAxis = axis === 'x' ? 'y' : 'x';
-          clipped.push({ [axis]: limit, [otherAxis]: previous[otherAxis] +
-            (point[otherAxis] - previous[otherAxis]) * t });
+          clipped.push({
+            [axis]: limit, [otherAxis]: previous[otherAxis] +
+              (point[otherAxis] - previous[otherAxis]) * t
+          });
         }
         if (inside) {
           clipped.push(point);
@@ -318,6 +322,7 @@
     return contour;
   }
 
+  // 保留字格座標的 SVG 輸出。
   function svg(strokes, { clipToFrame = true, framePadding = 0 } = {}) {
     const outlines = strokes.filter(stroke => stroke.length).map(stroke =>
       contoursForStroke(stroke).map(contour => clipToFrame ? clipContour(contour) : contour)

@@ -17,6 +17,7 @@
   const LATIN_GUIDE_POSITIONS = { ascender: 31, 'cap-height': 32.5, 'x-height': 46, descender: 94.9 };
 
   getElement('developer-mode-label').hidden = !isDeveloperMode;
+  getElement('gallery-link').href = isDeveloperMode ? 'gallery.html?mode=developer' : 'gallery.html';
   if (isDeveloperMode) {
     document.title = 'InkTrace 網頁版・開發者檢視';
   }
@@ -26,6 +27,7 @@
     return side === 'regular' ? `100 ${fontSize}px InkTraceGuide` : `400 ${fontSize}px InkTraceShoujin`;
   }
 
+  // 書寫板與目前操作狀態。
   const boards = Array.from(document.querySelectorAll('[data-board]'), element => {
     const side = element.dataset.board;
     const canvas = element.querySelector('.writing-canvas');
@@ -136,6 +138,7 @@
     getElement('settings-status').classList.toggle('error', error);
   };
 
+  // 草稿儲存與稿紙／題字呈現。
   async function savePaper(p = activePaper) {
     if (!p) {
       return;
@@ -245,7 +248,7 @@
     button.setAttribute('aria-pressed', String(selected));
     const status = done ? '兩種都已上傳' :
       partial ? `僅${regularDone ? boards[0].label : boards[1].label}已上傳` :
-      hasDraft ? '有草稿' : '未寫';
+        hasDraft ? '有草稿' : '未寫';
     button.setAttribute('aria-label', `${activePaper.chars[index]}，第 ${index + 1} 字，${status}`);
   }
 
@@ -358,6 +361,7 @@
     fitCanvas();
   }
 
+  // 畫布繪製、提示字與座標映射。
   function drawSample(context, point, previous) {
     if (previous && !point.move) {
       context.lineWidth = (previous.width + point.width) / 2;
@@ -465,6 +469,7 @@
     renderEditor();
   }
 
+  // 滑鼠、觸控與觸控筆的筆畫生命週期。
   function readPointerPoint(board, event, release = false) {
     const rect = board.strokeRect;
     const frameCount = board.side === 'rough' ? 3 : 1;
@@ -840,8 +845,12 @@
         ? { id: event.pointerId, x: event.clientX, y: event.clientY }
         : null;
     });
-    button.addEventListener('pointercancel', () => { penDown = null; });
-    button.addEventListener('pointerleave', () => { penDown = null; });
+    button.addEventListener('pointercancel', () => {
+      penDown = null;
+    });
+    button.addEventListener('pointerleave', () => {
+      penDown = null;
+    });
     button.addEventListener('pointerup', event => {
       const start = penDown;
       penDown = null;
@@ -924,14 +933,23 @@
     }
   };
 
+  // 下載與上傳共用同一套 SVG 匯出設定。
+  function exportBoardSvg(board, strokes) {
+    const isRough = board.side === 'rough';
+    return inkTrace.svg(strokes, {
+      clipToFrame: !isRough,
+      framePadding: isRough ? 1 : 0,
+    });
+  }
+
   function downloadBoard(board) {
     const strokes = getBoardStrokes(board);
     if (!strokes.length) {
       return;
     }
-    const svg = new Blob([inkTrace.svg(strokes, {
-      clipToFrame: board.side !== 'rough', framePadding: board.side === 'rough' ? 1 : 0,
-    })], { type: 'image/svg+xml;charset=utf-8' });
+    const svg = new Blob([exportBoardSvg(board, strokes)], {
+      type: 'image/svg+xml;charset=utf-8',
+    });
     const url = URL.createObjectURL(svg);
     const link = document.createElement('a');
     link.href = url;
@@ -972,9 +990,7 @@
         activePaper.title,
         activePaper.chars[characterIndex],
         board.side,
-        inkTrace.svg(ink, {
-          clipToFrame: board.side !== 'rough', framePadding: board.side === 'rough' ? 1 : 0,
-        }),
+        exportBoardSvg(board, ink),
         filename,
       );
       getCurrentDraft()[board.fields.upload] = {
@@ -998,6 +1014,7 @@
     }
   }
 
+  // 稿紙建立、匯入與 GitHub 設定。
   function showPaperDialog(p = null) {
     editingPaperId = p?.id || null;
     getElement('paper-dialog-title').textContent = p ? '稿紙改名' : '新增稿紙';
@@ -1223,6 +1240,7 @@
     } catch (_) { }
   };
 
+  // 響應式畫布尺寸與視窗事件。
   function fitCanvas() {
     cancelAnimationFrame(canvasFitFrame);
     canvasFitFrame = requestAnimationFrame(() => {
@@ -1255,8 +1273,10 @@
         board.paper.style.width = displaySize + 'px';
         board.paper.style.height = displaySize + 'px';
         if (mobile && board.side === 'rough') {
-          board.viewport.scrollLeft = (board.viewport.scrollWidth - board.viewport.clientWidth) * board.panInputs[0].valueAsNumber / 100;
-          board.viewport.scrollTop = (board.viewport.scrollHeight - board.viewport.clientHeight) * board.panInputs[1].valueAsNumber / 100;
+          const horizontalDistance = board.viewport.scrollWidth - board.viewport.clientWidth;
+          const verticalDistance = board.viewport.scrollHeight - board.viewport.clientHeight;
+          board.viewport.scrollLeft = horizontalDistance * board.panInputs[0].valueAsNumber / 100;
+          board.viewport.scrollTop = verticalDistance * board.panInputs[1].valueAsNumber / 100;
         }
       }
     });
@@ -1283,20 +1303,22 @@
   for (const b of document.querySelectorAll('[data-close]')) {
     b.onclick = () => getElement(b.dataset.close).close();
   }
-  const names = { system: '系統', light: '淺色', dark: '深色' }, modes = Object.keys(names);
+  const themeLabels = { system: '系統', light: '淺色', dark: '深色' };
+  const themeModes = Object.keys(themeLabels);
   try {
     const saved = localStorage.getItem('inktrace-web-theme');
-    if (modes.includes(saved)) {
+    if (themeModes.includes(saved)) {
       theme = saved;
     }
   } catch (_) { }
 
+  // 主題、流量統計與初始化。
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
-    getElement('theme').textContent = '主題：' + names[theme];
+    getElement('theme').textContent = '主題：' + themeLabels[theme];
   }
   getElement('theme').onclick = () => {
-    theme = modes[(modes.indexOf(theme) + 1) % 3];
+    theme = themeModes[(themeModes.indexOf(theme) + 1) % 3];
     applyTheme();
     try {
       localStorage.setItem('inktrace-web-theme', theme);

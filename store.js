@@ -3,6 +3,7 @@
 
   let database;
 
+  // IndexedDB 版本升級與交易。
   function openDatabase() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) {
@@ -60,6 +61,7 @@
     });
   }
 
+  // 預設稿紙安裝與本機測試時的補回規則。
   function prepareBuiltInPapers() {
     const entries = window.InkTraceBuiltInPapers;
     if (!Array.isArray(entries)) {
@@ -128,6 +130,7 @@
     });
   }
 
+  // 稿紙資料與筆跡分開存取。
   function putPaperRecord(transaction, paper) {
     const { drafts, ...metadata } = paper;
     transaction.objectStore('papers').put(metadata);
@@ -198,11 +201,10 @@
     put: paper => runTransaction('papers', 'readwrite', transaction => {
       putPaperRecord(transaction, paper);
     }),
-    putDraft: (paperId, characterIndex, draft) => {
-      return runTransaction('drafts', 'readwrite', transaction => {
+    putDraft: (paperId, characterIndex, draft) =>
+      runTransaction('drafts', 'readwrite', transaction => {
         transaction.objectStore('drafts').put({ paperId, characterIndex, draft });
-      });
-    },
+      }),
     remove: paperId => runTransaction(['papers', 'drafts'], 'readwrite', transaction => {
       transaction.objectStore('papers').delete(paperId);
       transaction.objectStore('drafts').delete(draftRange(paperId));
